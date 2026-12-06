@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>MI TIENDA · Administrar</title>
+<meta name="theme-color" content="#050505">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Admin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--acc:#E11D48;--acc-rgb:225,29,72;--ok:#22C55E;--warn:#F59E0B;--bad:#EF4444;--sans:'Poppins',system-ui,-apple-system,sans-serif;
+  --bg:#050505;--bg2:#0f0f12;--bg3:#1a1a1f;--text:#f4f4f5;--muted:#9a9aa3;--rim:rgba(255,255,255,.14);--hi:rgba(255,255,255,.4);
+  --glass:rgba(255,255,255,.055);--glass-strong:rgba(18,18,22,.62);--sheen:rgba(255,255,255,.12);--nav-h:64px;--pill:999px;--r:18px;
+  --spring:cubic-bezier(.34,1.56,.64,1);}
+@media (prefers-color-scheme:light){:root{--bg:#eceef2;--bg2:#ffffff;--bg3:#e2e5ea;--text:#16161a;--muted:#5c636b;--rim:rgba(255,255,255,.9);--hi:#fff;
+  --glass:rgba(255,255,255,.6);--glass-strong:rgba(255,255,255,.75);--sheen:rgba(255,255,255,.8);}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+[hidden]{display:none!important;}
+html,body{background:var(--bg);color:var(--text);font-family:var(--sans);}
+body{min-height:100vh;padding-bottom:calc(var(--nav-h) + 36px + env(safe-area-inset-bottom));font-size:15px;line-height:1.45;}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vmax 45vmax at 5% -5%,rgba(var(--acc-rgb),.20),transparent 60%),radial-gradient(55vmax 45vmax at 110% 40%,rgba(160,160,170,.10),transparent 60%);}
+button,input,select,textarea{font:inherit;color:inherit;}
+button{cursor:pointer;}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;}
+.glass{background:linear-gradient(160deg,var(--sheen),transparent 40%),var(--glass);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--hi);}
+.wrap{max-width:720px;margin:0 auto;padding:16px;}
+h1{font-size:1.35rem;font-weight:700;letter-spacing:-.01em;}
+h2{font-size:1rem;font-weight:600;margin:18px 0 8px;}
+.muted{color:var(--muted);font-size:.85rem;}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:calc(8px + env(safe-area-inset-top));}
+.top .tienda{font-size:.8rem;color:var(--muted);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:var(--pill);padding:12px 18px;font-weight:600;
+  background:var(--acc);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(var(--acc-rgb),.3);transition:transform .35s var(--spring),opacity .2s;}
+.btn:active{transform:scale(.96);}
+.btn[disabled]{opacity:.5;pointer-events:none;}
+.btn.sec{background:linear-gradient(160deg,var(--sheen),transparent 40%),var(--glass);color:var(--text);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--hi);}
+.btn.peligro{background:transparent;color:var(--bad);border:1px solid rgba(239,68,68,.4);box-shadow:none;}
+.btn.full{width:100%;}
+.btn.chico{padding:8px 12px;font-size:.85rem;}
+.campo{display:block;margin:12px 0;}
+.campo > span{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-weight:500;}
+.input{width:100%;border-radius:14px;padding:12px 14px;background:var(--glass);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--hi);outline:none;}
+.input:focus{border-color:var(--acc);}
+textarea.input{min-height:140px;resize:vertical;font-size:.85rem;}
+.fila{display:flex;gap:10px;}
+.fila > *{flex:1;min-width:0;}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex:none;border-radius:var(--pill);padding:7px 14px;font-size:.82rem;font-weight:600;border:1px solid var(--rim);
+  background:linear-gradient(160deg,var(--sheen),transparent 40%),var(--glass);box-shadow:inset 0 1px 0 var(--hi);transition:transform .35s var(--spring);}
+.chip:active{transform:scale(.94);}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text);}
+.seg{display:flex;gap:6px;flex-wrap:wrap;}
+/* Lista de productos */
+.lista{display:flex;flex-direction:column;gap:10px;margin-top:10px;}
+.item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:var(--r);text-align:left;width:100%;}
+.item img,.item .sinfoto{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:var(--bg3);}
+.item .sinfoto{display:flex;align-items:center;justify-content:center;color:var(--muted);}
+.item .info{flex:1;min-width:0;}
+.item .nom{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.item .meta{font-size:.78rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;}
+.precio{font-weight:700;}
+.tachado{text-decoration:line-through;color:var(--muted);font-weight:400;margin-left:6px;font-size:.8rem;}
+.badge{display:inline-block;font-size:.65rem;font-weight:700;letter-spacing:.06em;padding:2px 8px;border-radius:var(--pill);background:var(--bg3);}
+.badge.agotado{background:rgba(239,68,68,.18);color:#fca5a5;}
+.badge.oferta{background:rgba(var(--acc-rgb),.22);color:var(--text);}
+.badge.nuevo{background:rgba(34,197,94,.18);color:#86efac;}
+@media (prefers-color-scheme:light){.badge.agotado{color:#b91c1c;}.badge.nuevo{color:#15803d;}}
+.vacio{text-align:center;padding:40px 12px;color:var(--muted);}
+.fab{position:fixed;right:18px;bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom));z-index:40;width:58px;height:58px;border-radius:50%;padding:0;font-size:1.3rem;}
+/* Barra inferior */
+nav.barra{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;height:var(--nav-h);
+  display:flex;align-items:center;justify-content:space-between;padding:0 6px;border-radius:var(--pill);z-index:50;
+  background:linear-gradient(160deg,var(--sheen),transparent 45%),var(--glass-strong);border:1px solid var(--rim);
+  box-shadow:inset 0 1px 0 var(--hi),0 16px 40px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);}
+.tab{position:relative;z-index:1;flex:1;height:calc(var(--nav-h) - 14px);border:0;background:none;border-radius:var(--pill);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;font-size:.62rem;font-weight:600;color:var(--muted);letter-spacing:.03em;transition:color .3s;}
+.tab i{font-size:1.05rem;}
+.tab.on{color:var(--text);}
+.gota{position:absolute;left:0;top:6px;height:calc(var(--nav-h) - 14px);width:0;border-radius:var(--pill);
+  background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.05));border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--hi);
+  transition:transform .6s var(--spring),width .6s var(--spring);}
+/* Hoja del editor */
+.hoja{position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1);}
+.hoja.abierta{transform:none;}
+.hoja .cab{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;
+  background:var(--glass-strong);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--rim);}
+.hoja .cab b{font-size:.95rem;}
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.slot{position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:var(--muted);font-size:.78rem;}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.slot .acc{position:absolute;left:6px;right:6px;bottom:6px;display:flex;justify-content:space-between;}
+.mini{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(10,10,12,.45);color:#fff;font-size:.75rem;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;}
+.slot .cargando{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;color:#fff;}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.var{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;margin-bottom:8px;}
+.var .t{font-weight:700;min-width:64px;}
+.var .estado{font-size:.72rem;color:var(--muted);flex:1;}
+.stepper{display:flex;align-items:center;gap:6px;}
+.stepper button{width:34px;height:34px;border-radius:50%;}
+.stepper output{min-width:30px;text-align:center;font-weight:700;}
+.caja{border-radius:var(--r);padding:14px;margin-top:12px;}
+/* Ventas y reportes */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.kpi{border-radius:var(--r);padding:14px;}
+.kpi b{display:block;font-size:1.4rem;letter-spacing:-.01em;}
+.kpi span{font-size:.78rem;color:var(--muted);}
+.barras{display:flex;flex-direction:column;gap:8px;}
+.barra-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:.85rem;}
+.barra-fila .b{grid-column:1/-1;height:6px;border-radius:6px;background:var(--bg3);overflow:hidden;}
+.barra-fila .b i{display:block;height:100%;background:var(--acc);border-radius:6px;}
+.linea{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--rim);font-size:.9rem;}
+.linea:last-child{border-bottom:0;}
+.aviso{font-size:.8rem;color:var(--warn);margin-top:4px;}
+/* Inicio de sesión */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.login .tarjeta{width:100%;max-width:380px;border-radius:26px;padding:28px 22px;text-align:center;}
+.login .logo{width:72px;height:72px;border-radius:20px;margin:0 auto 12px;object-fit:cover;background:#000;}
+.error{color:var(--bad);font-size:.85rem;min-height:1.2em;margin-top:8px;}
+/* Aviso flotante y espera */
+.toast{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;max-width:440px;top:calc(12px + env(safe-area-inset-top));transform:translateY(-160%);z-index:300;
+  padding:12px 16px;border-radius:16px;font-size:.85rem;font-weight:600;line-height:1.35;text-align:center;background:var(--glass-strong);border:1px solid var(--rim);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 12px 30px rgba(0,0,0,.4);transition:transform .35s var(--spring);}
+.toast.ver{transform:none;}
+.espera{position:fixed;inset:0;z-index:250;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;}
+.espera i{font-size:1.8rem;color:#fff;}
+.dialogo{position:fixed;inset:0;z-index:260;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;padding:16px;}
+.dialogo .tarjeta{width:100%;max-width:420px;border-radius:24px;padding:20px;margin-bottom:env(safe-area-inset-bottom);}
+.dialogo .botones{display:flex;gap:10px;margin-top:16px;}
+.dialogo .botones .btn{flex:1;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;}}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){nav.barra,.toast,.hoja .cab{background:var(--bg2);}}
+</style>
+</head>
+<body>
+
+<!-- ═════════ INICIO DE SESIÓN ═════════ -->
+<section class="login" id="v-login" hidden>
+  <div class="tarjeta glass">
+    <img class="logo" id="login-logo" alt="" hidden>
+    <h1 id="login-nombre"></h1>
+    <p class="muted" style="margin:4px 0 18px">Administrar tienda</p>
+    <form id="f-login" autocomplete="on">
+      <input class="input" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Tu PIN" aria-label="PIN" required>
+      <button class="btn full" style="margin-top:12px" type="submit">Entrar</button>
+    </form>
+    <form id="f-pin-nuevo" hidden>
+      <p class="muted" style="margin-bottom:10px">Es tu primera vez: crea tu propio PIN (mínimo 6 caracteres).</p>
+      <input class="input" id="pin-nuevo" type="password" autocomplete="new-password" placeholder="PIN nuevo" aria-label="PIN nuevo" required minlength="6">
+      <input class="input" id="pin-nuevo2" type="password" autocomplete="new-password" placeholder="Repite el PIN" aria-label="Repite el PIN" required minlength="6" style="margin-top:10px">
+      <button class="btn full" style="margin-top:12px" type="submit">Guardar PIN</button>
+    </form>
+    <div class="error" id="login-error" role="alert"></div>
+  </div>
+</section>
+
+<!-- ═════════ APP ═════════ -->
+<main id="v-app" hidden>
+  <!-- Productos -->
+  <section class="wrap" id="s-productos">
+    <div class="top"><div><div class="tienda" data-nombre></div><h1>Productos <span class="muted" id="n-prod"></span></h1></div>
+      <button class="btn sec chico" id="b-recargar" aria-label="Actualizar"><i class="fas fa-rotate"></i></button></div>
+    <input class="input" id="q" type="search" placeholder="Buscar por nombre, marca o ID" aria-label="Buscar productos" style="margin-top:12px">
+    <div class="chips" id="filtros" style="margin-top:10px"></div>
+    <div class="lista" id="lista"></div>
+  </section>
+
+  <!-- Ventas -->
+  <section class="wrap" id="s-ventas" hidden>
+    <div class="top"><div><div class="tienda" data-nombre></div><h1>Ventas</h1></div></div>
+    <div class="fila" style="margin-top:14px">
+      <button class="btn" id="b-pegar"><i class="fab fa-whatsapp"></i> Pegar pedido</button>
+      <button class="btn sec" id="b-manual"><i class="fas fa-plus"></i> Venta manual</button>
+    </div>
+    <div class="caja glass" id="c-pegar" hidden>
+      <label class="campo"><span>Pega aquí el mensaje del pedido que te llegó por WhatsApp</span>
+        <textarea class="input" id="t-pedido" placeholder="🔥 *PEDIDO …*"></textarea></label>
+      <button class="btn full" id="b-leer">Leer pedido</button>
+    </div>
+    <div class="caja glass" id="c-manual" hidden>
+      <label class="campo"><span>Producto</span><select class="input" id="m-prod"></select></label>
+      <div class="fila">
+        <label class="campo" id="m-talla-c"><span data-txt-talla></span><select class="input" id="m-talla"></select></label>
+        <label class="campo"><span>Piezas</span><input class="input" id="m-cant" type="number" min="1" value="1" inputmode="numeric"></label>
+        <label class="campo"><span>Precio c/u</span><input class="input" id="m-precio" type="number" min="0" inputmode="numeric"></label>
+      </div>
+      <button class="btn sec full" id="b-agregar-linea"><i class="fas fa-plus"></i> Agregar a la venta</button>
+    </div>
+    <div class="caja glass" id="c-venta" hidden>
+      <h2 style="margin-top:0">Venta por registrar</h2>
+      <div id="lineas"></div>
+      <div class="linea"><b>Total</b><b id="v-total"></b></div>
+      <div id="v-avisos"></div>
+      <div class="fila" style="margin-top:12px">
+        <button class="btn sec" id="b-cancelar-venta">Cancelar</button>
+        <button class="btn" id="b-registrar">Registrar venta</button>
+      </div>
+    </div>
+    <h2>Hoy</h2>
+    <div class="caja glass" style="margin-top:0"><div id="hoy"></div></div>
+    <button class="btn peligro full" style="margin-top:12px" id="b-anular"><i class="fas fa-rotate-left"></i> Anular la última venta</button>
+  </section>
+
+  <!-- Reportes -->
+  <section class="wrap" id="s-reportes" hidden>
+    <div class="top"><div><div class="tienda" data-nombre></div><h1>Reportes</h1></div></div>
+    <div class="chips" id="periodos" style="margin-top:12px"></div>
+    <div id="reporte"></div>
+  </section>
+
+  <!-- Más -->
+  <section class="wrap" id="s-mas" hidden>
+    <div class="top"><div><div class="tienda" data-nombre></div><h1>Más</h1></div></div>
+    <a class="btn sec full" style="margin-top:14px;text-decoration:none" id="a-tienda" target="_blank" rel="noopener"><i class="fas fa-store"></i> Ver mi tienda</a>
+    <div class="caja glass">
+      <h2 style="margin-top:0">Cambiar PIN</h2>
+      <form id="f-cambiar">
+        <input class="input" id="c-actual" type="password" autocomplete="current-password" placeholder="PIN actual" aria-label="PIN actual" required>
+        <input class="input" id="c-nuevo" type="password" autocomplete="new-password" placeholder="PIN nuevo (mínimo 6)" aria-label="PIN nuevo" required minlength="6" style="margin-top:10px">
+        <button class="btn full" style="margin-top:10px" type="submit">Cambiar PIN</button>
+      </form>
+    </div>
+    <div class="caja glass">
+      <h2 style="margin-top:0">Instalar la app en tu celular</h2>
+      <p class="muted"><b>iPhone:</b> en Safari toca Compartir <i class="fas fa-arrow-up-from-bracket"></i> → «Agregar a pantalla de inicio».<br>
+      <b>Android:</b> en Chrome toca el menú ⋮ → «Instalar app» o «Agregar a pantalla principal».</p>
+    </div>
+    <button class="btn peligro full" style="margin-top:14px" id="b-salir"><i class="fas fa-right-from-bracket"></i> Cerrar sesión</button>
+  </section>
+
+  <button class="btn fab" id="b-nuevo" aria-label="Agregar producto"><span aria-hidden="true" style="font-size:1.8rem;font-weight:400;line-height:1">+</span></button>
+
+  <nav class="barra" aria-label="Secciones">
+    <span class="gota" id="gota" aria-hidden="true"></span>
+    <button class="tab on" data-s="productos"><i class="fas fa-box"></i>Productos</button>
+    <button class="tab" data-s="ventas"><i class="fas fa-cash-register"></i>Ventas</button>
+    <button class="tab" data-s="reportes"><i class="fas fa-chart-simple"></i>Reportes</button>
+    <button class="tab" data-s="mas"><i class="fas fa-ellipsis"></i>Más</button>
+  </nav>
+</main>
+
+<!-- ═════════ EDITOR ═════════ -->
+<section class="hoja" id="editor" aria-modal="true" role="dialog" aria-labelledby="ed-titulo" hidden>
+  <div class="cab">
+    <button class="btn sec chico" id="ed-cerrar">Cancelar</button>
+    <b id="ed-titulo">Producto</b>
+    <button class="btn chico" id="ed-guardar">Guardar</button>
+  </div>
+  <div class="wrap">
+    <div class="fotos" id="ed-fotos"></div>
+    <p class="muted" style="margin-top:6px">La primera foto es la principal. Se reducen solas para que carguen rápido.</p>
+    <label class="campo"><span>Nombre *</span><input class="input" id="ed-nombre" maxlength="120" required></label>
+    <div class="fila">
+      <label class="campo"><span>Precio *</span><input class="input" id="ed-precio" type="number" min="1" inputmode="numeric"></label>
+      <label class="campo"><span>Mayoreo</span><input class="input" id="ed-mayoreo" type="number" min="0" inputmode="numeric"></label>
+    </div>
+    <div class="aviso" id="ed-aviso-oferta" hidden></div>
+    <div class="fila">
+      <label class="campo"><span>Tipo</span><select class="input" id="ed-tipo"></select></label>
+      <label class="campo"><span>Marca</span><input class="input" id="ed-marca" maxlength="60"></label>
+    </div>
+    <div class="campo"><span>Etiqueta</span><div class="seg" id="ed-etiqueta"></div></div>
+
+    <div class="caja glass">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h2 style="margin:0" data-txt-tallas-y></h2>
+        <label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ed-sintallas"> <span data-txt-sin-tallas></span></label>
+      </div>
+      <div id="ed-vars" style="margin-top:10px"></div>
+      <div id="ed-add-var">
+        <div class="fila" style="margin-top:4px">
+          <input class="input" id="ed-nueva-talla" placeholder="Agregar" aria-label="Agregar talla">
+          <button class="btn sec" style="flex:none" id="ed-add-talla"><i class="fas fa-plus"></i></button>
+        </div>
+        <div class="chips" id="ed-sugeridas" style="margin-top:8px"></div>
+      </div>
+      <div id="ed-piezas" hidden></div>
+      <p class="muted" style="margin-top:6px" data-txt-ayuda-stock></p>
+    </div>
+
+    <div class="caja glass" id="ed-oferta" hidden></div>
+    <button class="btn peligro full" style="margin:16px 0 30px" id="ed-borrar" hidden><i class="fas fa-trash"></i> Borrar producto</button>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="espera" id="espera" hidden><i class="fas fa-circle-notch fa-spin" aria-label="Cargando"></i></div>
+<div class="dialogo" id="dialogo" hidden><div class="tarjeta glass"><p id="dlg-txt"></p><div class="botones">
+  <button class="btn sec" id="dlg-no">Cancelar</button><button class="btn" id="dlg-si">Sí</button></div></div></div>
+
+<script>
+const CONFIG = {"nombre": "MI TIENDA", "scriptUrl": "https://script.google.com/macros/s/AKfycbz0OwPCn7DxbIdWGL-MBVDBaG_lZ9OM1H4j263EIiLIkpiF9uJf_iiRK146wSIf0qqZfw/exec", "urlTienda": "https://nicoponce0123-alt.github.io/tienda/", "logo": "", "categorias": [{"id": "tenis", "label": "Tenis"}, {"id": "sudadera", "label": "Sudaderas"}, {"id": "playera", "label": "Playeras"}, {"id": "short", "label": "Shorts"}, {"id": "bermuda", "label": "Bermudas"}, {"id": "chamarra", "label": "Chamarras"}, {"id": "pant", "label": "Pants"}, {"id": "perfume", "label": "Perfumes"}, {"id": "pulsera", "label": "Pulseras"}], "textoTalla": "Talla", "textoTallas": "Tallas", "tallasSugeridas": ["XS", "S", "M", "L", "XL", "XXL"], "storageKey": "mi_tienda"};
+const T_TALLA = CONFIG.textoTalla || 'Talla', T_TALLAS = CONFIG.textoTallas || 'Tallas';
+const FEM = CONFIG.generoTalla ? CONFIG.generoTalla === 'f' : /(a|ión)$/i.test(T_TALLA);   // Talla, Medida → f · Tamaño, Tono → m
+const g = (f, m) => FEM ? f : m;
+const pzas = q => q + (q === 1 ? ' pza' : ' pzas');
+const cap = s => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
+const CATS = CONFIG.categorias || [];
+const KEY = (CONFIG.storageKey || 'tienda') + '_admin';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => '$' + (Number(n) || 0).toLocaleString('es-MX', { maximumFractionDigits: 2 });
+const hoyISO = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+let token = null, productos = [], seccion = 'productos', filtro = 'todos', pinTecleado = '';
+
+// ───────── API ─────────
+async function api(accion, datos = {}, { silencioso = false } = {}) {
+  if (!silencioso) $('espera').hidden = false;
+  try {
+    const r = await fetch(CONFIG.scriptUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ accion, token }, datos)) });
+    const j = await r.json();
+    if (j.sesion === false) { salir(); aviso('Tu sesión venció. Entra de nuevo.'); throw new Error('sesion'); }
+    if (!j.ok) throw Object.assign(new Error(j.error || 'Error'), { publico: true });
+    return j;
+  } catch (e) {
+    if (e.message !== 'sesion') aviso(e.publico ? e.message : 'Sin conexión. Revisa tu internet e intenta de nuevo.');
+    throw e;
+  } finally { if (!silencioso) $('espera').hidden = true; }
+}
+
+// ───────── Avisos y confirmación ─────────
+function aviso(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('ver'); clearTimeout(aviso.t); aviso.t = setTimeout(() => t.classList.remove('ver'), 2800); }
+function confirmar(txt, si = 'Sí') {
+  return new Promise(res => {
+    $('dlg-txt').textContent = txt; $('dlg-si').textContent = si; $('dialogo').hidden = false;
+    const fin = v => { $('dialogo').hidden = true; $('dlg-si').onclick = $('dlg-no').onclick = null; res(v); };
+    $('dlg-si').onclick = () => fin(true); $('dlg-no').onclick = () => fin(false);
+  });
+}
+
+// ───────── Sesión ─────────
+function mostrarLogin() { $('v-login').hidden = false; $('v-app').hidden = true; $('f-login').hidden = false; $('f-pin-nuevo').hidden = true; $('pin').value = ''; setTimeout(() => $('pin').focus(), 50); }
+function salir() { token = null; try { localStorage.removeItem(KEY + '_token'); } catch (e) {} mostrarLogin(); }
+async function entrarApp() {
+  $('v-login').hidden = true; $('v-app').hidden = false;
+  ir('productos'); await cargarProductos();
+}
+$('f-login').addEventListener('submit', async ev => {
+  ev.preventDefault(); $('login-error').textContent = '';
+  pinTecleado = $('pin').value.trim();
+  try {
+    const j = await api('login', { pin: pinTecleado });
+    token = j.token;
+    if (j.debeCambiarPin) { $('f-login').hidden = true; $('f-pin-nuevo').hidden = false; $('pin-nuevo').focus(); return; }
+    try { localStorage.setItem(KEY + '_token', token); } catch (e) {}
+    pinTecleado = ''; entrarApp();
+  } catch (e) { if (e.publico) $('login-error').textContent = e.message; }
+});
+$('f-pin-nuevo').addEventListener('submit', async ev => {
+  ev.preventDefault(); $('login-error').textContent = '';
+  if ($('pin-nuevo').value !== $('pin-nuevo2').value) { $('login-error').textContent = 'Los dos PIN no coinciden'; return; }
+  try {
+    const j = await api('cambiarPin', { actual: pinTecleado, nuevo: $('pin-nuevo').value });
+    token = j.token; pinTecleado = '';
+    try { localStorage.setItem(KEY + '_token', token); } catch (e) {}
+    aviso('PIN guardado ✓'); entrarApp();
+  } catch (e) { if (e.publico) $('login-error').textContent = e.message; }
+});
+$('f-cambiar').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  try {
+    const j = await api('cambiarPin', { actual: $('c-actual').value, nuevo: $('c-nuevo').value });
+    token = j.token; try { localStorage.setItem(KEY + '_token', token); } catch (e) {}
+    $('c-actual').value = $('c-nuevo').value = ''; aviso('PIN cambiado ✓');
+  } catch (e) {}
+});
+$('b-salir').onclick = async () => { if (await confirmar('¿Cerrar sesión en este dispositivo?', 'Cerrar sesión')) salir(); };
+
+// ───────── Navegación ─────────
+function ir(s) {
+  seccion = s;
+  ['productos', 'ventas', 'reportes', 'mas'].forEach(x => { $('s-' + x).hidden = x !== s; });
+  $('b-nuevo').hidden = s !== 'productos';
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.s === s));
+  moverGota();
+  window.scrollTo(0, 0);
+  if (s === 'ventas') { prepararManual(); cargarHoy(); }
+  if (s === 'reportes') verReporte(periodo);
+}
+function moverGota() {
+  const el = document.querySelector('.tab.on'), g = $('gota');
+  if (el) { g.style.width = (el.offsetWidth - 8) + 'px'; g.style.transform = `translateX(${el.offsetLeft + 4}px)`; }
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => ir(t.dataset.s));
+addEventListener('resize', moverGota);   // solo reacomoda la gota (el teclado del celular también dispara resize)
+
+// ───────── Productos ─────────
+const FILTROS = [['todos', 'Todos'], ['disp', 'Disponibles'], ['agotados', 'Agotados'], ['oferta', 'En oferta'], ['sinfoto', 'Sin foto']];
+const esAgotado = p => /AGOTAD/i.test(p.etiqueta);
+function tallasDe(p) { return String(p.tallas || '').split(/[-,/\s]+/).map(t => t.trim().toUpperCase()).filter(Boolean); }
+function resumenStock(p) {
+  const t = tallasDe(p);
+  if (!t.length) return p.stock[''] !== undefined ? p.stock[''] + ' pzas' : '';
+  return t.map(x => x + (p.stock[x] !== undefined ? '·' + p.stock[x] : '')).join('  ');
+}
+async function cargarProductos(silencioso) {
+  try { const j = await api('productos', {}, { silencioso }); productos = j.productos.reverse(); pintarLista(); } catch (e) {}
+}
+function pintarFiltros() {
+  $('filtros').innerHTML = FILTROS.map(([k, l]) => `<button class="chip ${filtro === k ? 'on' : ''}" data-f="${k}">${l}</button>`).join('');
+  $('filtros').querySelectorAll('.chip').forEach(c => c.onclick = () => { filtro = c.dataset.f; pintarFiltros(); pintarLista(); });
+}
+function pintarLista() {
+  const q = norm($('q').value).trim();
+  let l = productos.filter(p => !q || norm(p.nombre + ' ' + p.marca + ' ' + p.id + ' ' + p.tipo).includes(q));
+  if (filtro === 'disp') l = l.filter(p => !esAgotado(p));
+  if (filtro === 'agotados') l = l.filter(esAgotado);
+  if (filtro === 'oferta') l = l.filter(p => p.oferta);
+  if (filtro === 'sinfoto') l = l.filter(p => !p.imagenes.length);
+  $('n-prod').textContent = productos.length ? '(' + productos.length + ')' : '';
+  if (!productos.length) { $('lista').innerHTML = `<div class="vacio">Aún no tienes productos.<br>Toca <b>+</b> para agregar el primero.</div>`; return; }
+  if (!l.length) { $('lista').innerHTML = `<div class="vacio">Nada coincide con tu búsqueda.</div>`; return; }
+  $('lista').innerHTML = l.map(p => {
+    const etq = esAgotado(p) ? '<span class="badge agotado">AGOTADO</span>' : p.oferta ? '<span class="badge oferta">OFERTA</span>' : p.etiqueta ? `<span class="badge ${/NUEV/i.test(p.etiqueta) ? 'nuevo' : ''}">${esc(p.etiqueta)}</span>` : '';
+    return `<button class="item glass" data-id="${esc(p.id)}">
+      ${p.imagenes[0] ? `<img src="${esc(p.imagenes[0])}" alt="" loading="lazy" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('div'),{className:'sinfoto',innerHTML:'<i class=\\'fas fa-image\\'></i>'}))">` : `<div class="sinfoto"><i class="fas fa-image"></i></div>`}
+      <div class="info"><div class="nom">${esc(p.nombre)}</div>
+        <div><span class="precio">${fmt(p.precio)}</span>${p.oferta ? `<span class="tachado">${fmt(p.oferta.precioOriginal)}</span>` : ''}</div>
+        <div class="meta"><span>#${esc(p.id)}</span>${etq}<span>${esc(resumenStock(p))}</span></div></div>
+      <i class="fas fa-chevron-right muted"></i></button>`;
+  }).join('');
+  $('lista').querySelectorAll('.item').forEach(b => b.onclick = () => abrirEditor(productos.find(p => p.id === b.dataset.id)));
+}
+$('q').addEventListener('input', pintarLista);
+$('b-recargar').onclick = () => cargarProductos();
+$('b-nuevo').onclick = () => abrirEditor(null);
+
+// ───────── Editor ─────────
+let ed = null;   // {id, imagenes[], vars:[{talla,piezas}], sinTallas, piezas, etiqueta, oferta}
+const ETIQUETAS = ['', 'NUEVO', 'AGOTADO'];
+function abrirEditor(p) {
+  ed = p ? {
+    id: p.id, imagenes: p.imagenes.slice(), etiqueta: p.etiqueta.toUpperCase(), oferta: p.oferta,
+    vars: [...new Set(tallasDe(p).concat(Object.keys(p.stock).filter(Boolean)))].map(t => ({ talla: t, piezas: p.stock[t] !== undefined ? p.stock[t] : null })),
+    sinTallas: !tallasDe(p).length && !Object.keys(p.stock).some(Boolean), piezas: p.stock[''] !== undefined ? p.stock[''] : null,
+  } : { id: '', imagenes: [], etiqueta: 'NUEVO', oferta: null, vars: [], sinTallas: false, piezas: null };
+  $('ed-titulo').textContent = p ? 'Producto #' + p.id : 'Nuevo producto';
+  $('ed-nombre').value = p ? p.nombre : '';
+  $('ed-precio').value = p ? p.precio : '';
+  $('ed-mayoreo').value = p && p.mayoreo ? p.mayoreo : '';
+  $('ed-marca').value = p ? p.marca : '';
+  $('ed-tipo').innerHTML = CATS.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('') + '<option value="otros">Otros</option>';
+  $('ed-tipo').value = p && p.tipo ? p.tipo : (CATS[0] ? CATS[0].id : 'otros');
+  if (p && p.tipo && ![...$('ed-tipo').options].some(o => o.value === p.tipo)) $('ed-tipo').insertAdjacentHTML('beforeend', `<option value="${esc(p.tipo)}">${esc(p.tipo)}</option>`), $('ed-tipo').value = p.tipo;
+  $('ed-sintallas').checked = ed.sinTallas;
+  $('ed-precio').disabled = !!ed.oferta;
+  $('ed-aviso-oferta').hidden = !ed.oferta;
+  if (ed.oferta) $('ed-aviso-oferta').textContent = `En oferta hasta ${ed.oferta.expira}. Su precio normal es ${fmt(ed.oferta.precioOriginal)}; para cambiarlo, primero quita la oferta.`;
+  $('ed-borrar').hidden = !p;
+  pintarFotos(); pintarEtiquetas(); pintarVars(); pintarOferta();
+  const h = $('editor'); h.hidden = false; requestAnimationFrame(() => h.classList.add('abierta')); h.scrollTop = 0;
+}
+function cerrarEditor() { const h = $('editor'); h.classList.remove('abierta'); setTimeout(() => { h.hidden = true; }, 420); ed = null; }
+$('ed-cerrar').onclick = cerrarEditor;
+
+function pintarFotos() {
+  const slots = [0, 1, 2].map(i => {
+    const u = ed.imagenes[i];
+    if (u) return `<div class="slot glass"><img src="${esc(u)}" alt="Foto ${i + 1}"><div class="acc">
+      <button class="mini" data-mover="${i}" ${i === 0 ? 'disabled style="opacity:.3"' : ''} aria-label="Hacer principal"><i class="fas fa-star"></i></button>
+      <button class="mini" data-quitar="${i}" aria-label="Quitar foto"><i class="fas fa-xmark"></i></button></div></div>`;
+    if (i > ed.imagenes.length) return `<div class="slot glass" style="opacity:.35"><i class="fas fa-image"></i></div>`;
+    return `<label class="slot glass"><i class="fas fa-camera" style="font-size:1.2rem"></i>Agregar foto<input type="file" accept="image/*" data-subir="${i}" aria-label="Agregar foto ${i + 1}"></label>`;
+  });
+  $('ed-fotos').innerHTML = slots.join('');
+  $('ed-fotos').querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { ed.imagenes.splice(+b.dataset.quitar, 1); pintarFotos(); });
+  $('ed-fotos').querySelectorAll('[data-mover]').forEach(b => b.onclick = () => { const i = +b.dataset.mover; const [x] = ed.imagenes.splice(i, 1); ed.imagenes.unshift(x); pintarFotos(); });
+  $('ed-fotos').querySelectorAll('[data-subir]').forEach(inp => inp.onchange = () => subirFoto(inp.files[0], inp.closest('.slot')));
+}
+async function comprimir(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const max = 1400, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+    return await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+  } finally { URL.revokeObjectURL(url); }
+}
+async function subirFoto(file, slot) {
+  if (!file || !ed) return;
+  slot.insertAdjacentHTML('beforeend', '<div class="cargando"><i class="fas fa-circle-notch fa-spin"></i></div>');
+  try {
+    const base64 = await comprimir(file);
+    const j = await api('subirFoto', { mime: 'image/jpeg', base64 }, { silencioso: true });
+    if (ed) { ed.imagenes.push(j.url); pintarFotos(); }
+  } catch (e) { if (!e.publico && e.message !== 'sesion') aviso('No pude leer esa foto. Prueba con otra.'); pintarFotos(); }
+}
+
+function pintarEtiquetas() {
+  const ops = ETIQUETAS.slice(); if (ed.etiqueta && !ops.includes(ed.etiqueta) && ed.etiqueta !== 'OFERTA') ops.push(ed.etiqueta);
+  $('ed-etiqueta').innerHTML = ops.map(e => `<button type="button" class="chip ${ed.etiqueta === e ? 'on' : ''}" data-e="${esc(e)}">${e ? esc(e) : 'Ninguna'}</button>`).join('');
+  $('ed-etiqueta').querySelectorAll('.chip').forEach(c => c.onclick = () => { ed.etiqueta = c.dataset.e; pintarEtiquetas(); });
+}
+function stepper(valor, onCambio) {
+  const d = document.createElement('div'); d.className = 'stepper';
+  d.innerHTML = `<button type="button" class="btn sec chico" aria-label="Menos">−</button><output>${valor === null ? '—' : valor}</output><button type="button" class="btn sec chico" aria-label="Más">+</button>`;
+  const [menos, , mas] = d.children;
+  menos.onclick = () => onCambio(Math.max(0, (valor === null ? 1 : valor) - 1));
+  mas.onclick = () => onCambio((valor === null ? 0 : valor) + 1);
+  return d;
+}
+function pintarVars() {
+  const sin = ed.sinTallas;
+  $('ed-vars').hidden = sin; $('ed-add-var').hidden = sin; $('ed-piezas').hidden = !sin;
+  const cont = $('ed-vars'); cont.innerHTML = '';
+  if (!ed.vars.length && !sin) cont.innerHTML = `<p class="muted">Agrega las ${esc(T_TALLAS.toLowerCase())} que tienes.</p>`;
+  ed.vars.forEach((v, i) => {
+    const fila = document.createElement('div'); fila.className = 'var glass';
+    fila.innerHTML = `<span class="t">${esc(v.talla)}</span><span class="estado">${v.piezas === null ? 'sin contar' : v.piezas === 0 ? g('agotada', 'agotado') + ' · no se muestra' : 'en la página'}</span>`;
+    fila.appendChild(stepper(v.piezas, n => { ed.vars[i].piezas = n; pintarVars(); }));
+    const q = document.createElement('button'); q.type = 'button'; q.className = 'mini'; q.style.background = 'transparent'; q.style.color = 'var(--muted)';
+    q.setAttribute('aria-label', 'Quitar ' + v.talla); q.innerHTML = '<i class="fas fa-xmark"></i>';
+    q.onclick = () => { ed.vars.splice(i, 1); pintarVars(); };
+    fila.appendChild(q); cont.appendChild(fila);
+  });
+  const p = $('ed-piezas'); p.innerHTML = '';
+  if (sin) {
+    const fila = document.createElement('div'); fila.className = 'var glass';
+    fila.innerHTML = `<span class="t">Piezas</span><span class="estado">${ed.piezas === null ? 'sin contar' : ed.piezas === 0 ? 'agotado' : 'disponibles'}</span>`;
+    fila.appendChild(stepper(ed.piezas, n => { ed.piezas = n; pintarVars(); })); p.appendChild(fila);
+  }
+  const ya = new Set(ed.vars.map(v => v.talla));
+  $('ed-sugeridas').innerHTML = (CONFIG.tallasSugeridas || []).filter(t => !ya.has(t)).map(t => `<button type="button" class="chip" data-t="${esc(t)}">+ ${esc(t)}</button>`).join('');
+  $('ed-sugeridas').querySelectorAll('.chip').forEach(c => c.onclick = () => agregarTalla(c.dataset.t));
+}
+function agregarTalla(t) {
+  t = String(t || '').trim().toUpperCase().replace(/[,/\s]+/g, '');
+  if (!t) return;
+  if (!ed.vars.some(v => v.talla === t)) ed.vars.push({ talla: t, piezas: 1 });
+  $('ed-nueva-talla').value = ''; pintarVars();
+}
+$('ed-add-talla').onclick = () => agregarTalla($('ed-nueva-talla').value);
+$('ed-nueva-talla').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); agregarTalla(e.target.value); } });
+$('ed-sintallas').onchange = e => { ed.sinTallas = e.target.checked; pintarVars(); };
+
+function pintarOferta() {
+  const c = $('ed-oferta'); c.hidden = !ed.id;
+  if (!ed.id) return;
+  if (ed.oferta) {
+    c.innerHTML = `<h2 style="margin-top:0">Oferta activa</h2><p class="muted">Precio de oferta ${fmt($('ed-precio').value)} hasta ${esc(ed.oferta.expira)}. Después regresa sola a ${fmt(ed.oferta.precioOriginal)}.</p>
+      <button type="button" class="btn sec full" style="margin-top:10px" id="of-quitar">Quitar oferta ahora</button>`;
+    $('of-quitar').onclick = async () => { try { await api('quitarOferta', { id: ed.id }); aviso('Oferta quitada'); await recargarYReabrir(ed.id); } catch (e) {} };
+  } else {
+    c.innerHTML = `<h2 style="margin-top:0">Poner en oferta</h2><div class="fila">
+      <label class="campo"><span>Precio de oferta</span><input class="input" id="of-precio" type="number" min="1" inputmode="numeric"></label>
+      <label class="campo"><span>Días</span><input class="input" id="of-dias" type="number" min="1" max="60" value="7" inputmode="numeric"></label></div>
+      <button type="button" class="btn sec full" id="of-poner"><i class="fas fa-tag"></i> Poner oferta</button>
+      <p class="muted" style="margin-top:6px">Al terminar los días, el precio regresa solo al normal.</p>`;
+    $('of-poner').onclick = async () => {
+      const precio = +$('of-precio').value, dias = +$('of-dias').value;
+      if (!precio) return aviso('Escribe el precio de oferta');
+      try { const j = await api('oferta', { id: ed.id, precio, dias }); aviso('Oferta activa hasta ' + j.expira); await recargarYReabrir(ed.id); } catch (e) {}
+    };
+  }
+}
+async function recargarYReabrir(id) { await cargarProductos(true); const p = productos.find(x => x.id === id); if (p) abrirEditor(p); }
+
+$('ed-guardar').onclick = async () => {
+  const nombre = $('ed-nombre').value.trim(), precio = +$('ed-precio').value;
+  if (!nombre) { aviso('Escribe el nombre'); $('ed-nombre').focus(); return; }
+  if (!precio || precio < 1) { aviso('Escribe el precio'); $('ed-precio').focus(); return; }
+  const producto = { id: ed.id, nombre, precio, mayoreo: +$('ed-mayoreo').value || 0, marca: $('ed-marca').value.trim(), tipo: $('ed-tipo').value,
+    etiqueta: ed.oferta ? 'OFERTA' : ed.etiqueta, imagenes: ed.imagenes,
+    variantes: ed.sinTallas ? [] : ed.vars.map(v => ({ talla: v.talla, piezas: v.piezas })), piezas: ed.sinTallas ? ed.piezas : null };
+  if (!producto.imagenes.length && !(await confirmar('Este producto no tiene foto. ¿Guardarlo así?', 'Guardar sin foto'))) return;
+  try {
+    const j = await api('guardar', { producto });
+    aviso(ed.id ? 'Cambios guardados ✓' : 'Producto agregado ✓ (#' + j.id + ')');
+    cerrarEditor(); cargarProductos(true);
+  } catch (e) {}
+};
+$('ed-borrar').onclick = async () => {
+  if (!(await confirmar(`¿Borrar «${$('ed-nombre').value}»? Desaparece de la página (queda en la Papelera de tu hoja).`, 'Borrar'))) return;
+  try { await api('borrar', { id: ed.id }); aviso('Producto borrado'); cerrarEditor(); cargarProductos(true); } catch (e) {}
+};
+
+// ───────── Ventas ─────────
+let venta = [];   // [{id, nombre, talla, cantidad, total}]
+$('b-pegar').onclick = () => { $('c-pegar').hidden = !$('c-pegar').hidden; $('c-manual').hidden = true; if (!$('c-pegar').hidden) $('t-pedido').focus(); };
+$('b-manual').onclick = () => { $('c-manual').hidden = !$('c-manual').hidden; $('c-pegar').hidden = true; };
+// Mismo formato que arma la página al pedir por WhatsApp (y que entiende el bot)
+function leerPedido(texto) {
+  const items = [];
+  String(texto).split('🛍').slice(1).forEach(b => {
+    const m = b.match(/^\s*\*(.+?)\*\s*(?:\[ID:\s*([^\]\s]+)\])?\s*\(x(\d+)\)/);
+    if (!m) return;
+    const t = b.match(/Talla:\s*([^\n]+)/), pr = b.match(/↳\s*\$([\d,]+(?:\.\d+)?)/);
+    items.push({ nombre: m[1].trim(), id: (m[2] || '').trim(), cantidad: Math.max(1, +m[3]), talla: t ? t[1].trim().toUpperCase() : '',
+      total: pr ? parseFloat(pr[1].replace(/,/g, '')) : 0 });
+  });
+  return items;
+}
+$('b-leer').onclick = () => {
+  const items = leerPedido($('t-pedido').value);
+  if (!items.length) return aviso('No reconocí el pedido. Pega el mensaje completo.');
+  const faltan = [];
+  items.forEach(it => {
+    const p = productos.find(x => it.id && x.id === it.id) || productos.find(x => norm(x.nombre) === norm(it.nombre));
+    if (!p) { faltan.push(it.nombre); return; }
+    venta.push({ id: p.id, nombre: p.nombre, talla: it.talla, cantidad: it.cantidad, total: it.total || p.precio * it.cantidad });
+  });
+  if (faltan.length) aviso('No encontré: ' + faltan.join(', '));
+  $('t-pedido').value = ''; $('c-pegar').hidden = true; pintarVenta();
+};
+function prepararManual() {
+  $('m-prod').innerHTML = '<option value="">Elige un producto…</option>' + productos.filter(p => !esAgotado(p))
+    .map(p => `<option value="${esc(p.id)}">#${esc(p.id)} · ${esc(p.nombre)} · ${fmt(p.precio)}</option>`).join('');
+  $('m-talla-c').hidden = true; $('m-precio').value = '';
+}
+$('m-prod').onchange = () => {
+  const p = productos.find(x => x.id === $('m-prod').value);
+  const t = p ? tallasDe(p) : [];
+  $('m-talla-c').hidden = !t.length;
+  $('m-talla').innerHTML = t.map(x => `<option>${esc(x)}</option>`).join('');
+  $('m-precio').value = p ? p.precio : '';
+};
+$('b-agregar-linea').onclick = () => {
+  const p = productos.find(x => x.id === $('m-prod').value);
+  if (!p) return aviso('Elige un producto');
+  const cantidad = Math.max(1, +$('m-cant').value || 1), unit = +$('m-precio').value || p.precio;
+  venta.push({ id: p.id, nombre: p.nombre, talla: tallasDe(p).length ? $('m-talla').value : '', cantidad, total: unit * cantidad });
+  $('m-cant').value = 1; pintarVenta();
+};
+function pintarVenta() {
+  $('c-venta').hidden = !venta.length;
+  $('lineas').innerHTML = venta.map((l, i) => `<div class="linea"><span>${l.cantidad} × ${esc(l.nombre)}${l.talla ? ' · ' + esc(l.talla) : ''}</span>
+    <span>${fmt(l.total)} <button class="mini" style="display:inline-flex;margin-left:6px;background:transparent;color:var(--muted)" data-q="${i}" aria-label="Quitar"><i class="fas fa-xmark"></i></button></span></div>`).join('');
+  $('lineas').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { venta.splice(+b.dataset.q, 1); pintarVenta(); });
+  $('v-total').textContent = fmt(venta.reduce((a, l) => a + l.total, 0));
+  const av = [];
+  venta.forEach(l => {
+    const p = productos.find(x => x.id === l.id);
+    if (p && esAgotado(p)) av.push(`#${p.id} ya estaba agotado`);
+    if (p && l.talla && tallasDe(p).length && !tallasDe(p).includes(l.talla)) av.push(`#${p.id}: ${g('la', 'el')} ${T_TALLA.toLowerCase()} ${l.talla} ya no está disponible`);
+  });
+  $('v-avisos').innerHTML = av.map(a => `<div class="aviso">⚠️ ${esc(a)}</div>`).join('');
+}
+$('b-cancelar-venta').onclick = () => { venta = []; pintarVenta(); };
+$('b-registrar').onclick = async () => {
+  if (!venta.length) return;
+  try {
+    const j = await api('venta', { lineas: venta.map(l => ({ id: l.id, talla: l.talla, cantidad: l.cantidad, total: l.total })) });
+    venta = []; pintarVenta();
+    aviso('Venta registrada: ' + fmt(j.total) + (j.notas.length ? ' · ' + j.notas[0] : ''));
+    cargarHoy(); cargarProductos(true);
+  } catch (e) {}
+};
+async function cargarHoy() {
+  try {
+    const j = await api('ventas', { desde: hoyISO(), hasta: hoyISO() }, { silencioso: true });
+    const v = j.ventas;
+    $('hoy').innerHTML = v.length ? v.slice().reverse().map(x => `<div class="linea"><span>${esc(x.fecha.slice(11))} · ${x.cantidad} × ${esc(x.nombre)}${x.talla ? ' · ' + esc(x.talla) : ''}</span><b>${fmt(x.total)}</b></div>`).join('')
+      + `<div class="linea"><b>Total del día</b><b>${fmt(v.reduce((a, x) => a + x.total, 0))}</b></div>` : '<p class="muted">Sin ventas hoy.</p>';
+  } catch (e) {}
+}
+$('b-anular').onclick = async () => {
+  if (!(await confirmar('¿Anular la última venta registrada? Las piezas regresan a tus existencias.', 'Anular'))) return;
+  try { const j = await api('anularUltima'); aviso('Anulada: ' + j.anulada.cantidad + ' × ' + j.anulada.nombre); cargarHoy(); cargarProductos(true); } catch (e) {}
+};
+
+// ───────── Reportes ─────────
+const PERIODOS = [['hoy', 'Hoy'], ['7', '7 días'], ['30', '30 días'], ['mes', 'Este mes']];
+let periodo = '7';
+function rango(p) {
+  const h = new Date();
+  if (p === 'hoy') return [hoyISO(h), hoyISO(h)];
+  if (p === 'mes') return [hoyISO(new Date(h.getFullYear(), h.getMonth(), 1)), hoyISO(h)];
+  return [hoyISO(new Date(h.getTime() - (+p - 1) * 864e5)), hoyISO(h)];
+}
+function pintarPeriodos() {
+  $('periodos').innerHTML = PERIODOS.map(([k, l]) => `<button class="chip ${periodo === k ? 'on' : ''}" data-p="${k}">${l}</button>`).join('');
+  $('periodos').querySelectorAll('.chip').forEach(c => c.onclick = () => verReporte(c.dataset.p));
+}
+function barras(pares, valorTxt) {
+  const max = Math.max(1, ...pares.map(x => x[1]));
+  return `<div class="barras">${pares.map(([k, v]) => `<div class="barra-fila"><span>${esc(k)}</span><b>${valorTxt(v)}</b><div class="b"><i style="width:${Math.round(v / max * 100)}%"></i></div></div>`).join('')}</div>`;
+}
+async function verReporte(p) {
+  periodo = p; pintarPeriodos();
+  const [desde, hasta] = rango(p);
+  let v;
+  try { v = (await api('ventas', { desde, hasta }, { silencioso: true })).ventas; } catch (e) { return; }
+  const total = v.reduce((a, x) => a + x.total, 0), piezas = v.reduce((a, x) => a + x.cantidad, 0);
+  const porProd = {}, porTipo = {}, porTalla = {};
+  v.forEach(x => {
+    porProd[x.id] = porProd[x.id] || { nombre: x.nombre, q: 0, $: 0 }; porProd[x.id].q += x.cantidad; porProd[x.id].$ += x.total;
+    const cat = (CATS.find(c => c.id === x.tipo) || {}).label || cap(x.tipo) || 'Otros'; porTipo[cat] = (porTipo[cat] || 0) + x.total;
+    if (x.talla) porTalla[x.talla] = (porTalla[x.talla] || 0) + x.cantidad;
+  });
+  const top = Object.entries(porProd).sort((a, b) => b[1].q - a[1].q || b[1].$ - a[1].$).slice(0, 5);
+  const vendidos = new Set(Object.keys(porProd));
+  const disp = productos.filter(x => !esAgotado(x));
+  const sinVenta = disp.filter(x => !vendidos.has(x.id));
+  const ultima = disp.filter(x => tallasDe(x).length === 1);
+  const reponer = productos.filter(x => esAgotado(x) && vendidos.has(x.id));
+  let h = `<div class="kpis" style="margin-top:6px">
+    <div class="kpi glass"><b>${fmt(total)}</b><span>Vendido</span></div>
+    <div class="kpi glass"><b>${v.length}</b><span>Ventas</span></div>
+    <div class="kpi glass"><b>${piezas}</b><span>Piezas</span></div>
+    <div class="kpi glass"><b>${fmt(v.length ? Math.round(total / v.length) : 0)}</b><span>Ticket promedio</span></div></div>`;
+  if (v.length) {
+    h += `<h2>Lo que más se vende</h2><div class="caja glass" style="margin-top:0">${barras(top.map(([id, d]) => ['#' + id + ' ' + d.nombre, d.q]), pzas)}</div>`;
+    h += `<h2>Por tipo</h2><div class="caja glass" style="margin-top:0">${barras(Object.entries(porTipo).sort((a, b) => b[1] - a[1]), fmt)}</div>`;
+    if (Object.keys(porTalla).length) h += `<h2>${esc(T_TALLAS)} más ${g('vendidas', 'vendidos')}</h2><div class="caja glass" style="margin-top:0">${barras(Object.entries(porTalla).sort((a, b) => b[1] - a[1]).slice(0, 8), pzas)}</div>`;
+  } else h += `<p class="muted" style="margin-top:14px">Sin ventas registradas en este periodo. Regístralas en <b>Ventas</b>.</p>`;
+  const lista = (titulo, arr, extra) => arr.length ? `<h2>${titulo} <span class="muted">(${arr.length})</span></h2><div class="caja glass" style="margin-top:0">${arr.slice(0, 8).map(x => `<div class="linea"><span>#${esc(x.id)} ${esc(x.nombre)}</span><span class="muted">${esc(extra(x))}</span></div>`).join('')}${arr.length > 8 ? `<p class="muted" style="margin-top:6px">… y ${arr.length - 8} más</p>` : ''}</div>` : '';
+  h += lista('Vendidos y agotados: reponer', reponer, () => 'agotado');
+  h += lista(`${g('Última', 'Último')} ${T_TALLA.toLowerCase()} disponible`, ultima, x => x.tallas);
+  h += lista('Sin ventas en el periodo', sinVenta, x => fmt(x.precio));
+  $('reporte').innerHTML = h;
+}
+
+// ───────── Inicio ─────────
+(function iniciar() {
+  document.querySelectorAll('[data-nombre]').forEach(e => e.textContent = CONFIG.nombre);
+  document.querySelectorAll('[data-txt-talla]').forEach(e => e.textContent = T_TALLA);
+  document.querySelectorAll('[data-txt-tallas-y]').forEach(e => e.textContent = T_TALLAS + ' y piezas');
+  document.querySelectorAll('[data-txt-sin-tallas]').forEach(e => e.textContent = 'Sin ' + T_TALLAS.toLowerCase());
+  document.querySelectorAll('[data-txt-ayuda-stock]').forEach(e => e.textContent = `Con 0 piezas, ${g('esa', 'ese')} ${T_TALLA.toLowerCase()} deja de mostrarse en la página. Si todo queda en 0, el producto se marca AGOTADO. «Sin contar» = se muestra sin llevar la cuenta.`);
+  $('ed-nueva-talla').placeholder = 'Agregar ' + T_TALLA.toLowerCase();
+  $('login-nombre').textContent = CONFIG.nombre;
+  if (CONFIG.logo) { $('login-logo').src = CONFIG.logo; $('login-logo').hidden = false; $('login-logo').onerror = () => { $('login-logo').hidden = true; }; }
+  $('a-tienda').href = CONFIG.urlTienda || '../';
+  pintarFiltros(); pintarPeriodos();
+  try { token = localStorage.getItem(KEY + '_token'); } catch (e) {}
+  if (token) entrarApp(); else mostrarLogin();
+})();
+</script>
+</body>
+</html>
